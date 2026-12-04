@@ -6,6 +6,9 @@ import Beranda from './pages/Beranda';
 import Program from './pages/Program';
 import Galeri from './pages/Galeri';
 import Gabung from './pages/Gabung';
+import Login from './pages/admin/Login';
+import Dashboard from './pages/admin/Dashboard';
+import ProtectedRoute from './components/ProtectedRoute';
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -24,18 +27,41 @@ function ScrollManager() {
   return null;
 }
 
-export default function App() {
+function AppLayout() {
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith('/admin');
+
   return (
-    <Router>
+    <>
       <ScrollManager />
-      <Navbar />
+      {!isAdminRoute && <Navbar />}
       <Routes>
+        {/* Rute Publik */}
         <Route path="/" element={<Beranda />} />
         <Route path="/program" element={<Program />} />
         <Route path="/galeri" element={<Galeri />} />
         <Route path="/gabung" element={<Gabung />} />
+
+        {/* Rute Admin */}
+        <Route path="/admin/login" element={<Login redirectTo="/admin" />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
-      <Footer />
+      {!isAdminRoute && <Footer />}
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <Router>
+      <AppLayout />
     </Router>
   );
 }
