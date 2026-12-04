@@ -1,12 +1,64 @@
 import { useState, useEffect, useRef } from 'react';
-import { STATISTIK_ITEMS } from '../data/galeri';
+import { supabase } from '../lib/supabaseClient';
+
+const DEFAULT_ITEMS = [
+  { target: 1250, suffix: '+', label: 'Pohon ditanam' },
+  { target: 0, suffix: '', label: 'Relawan terlibat' },
+  { target: 0, suffix: '', label: 'Kegiatan lingkungan' },
+  { target: 850, suffix: ' kg', label: 'Sampah terkumpul' },
+];
 
 export default function Statistik() {
-  const [counts, setCounts] = useState(STATISTIK_ITEMS.map(() => 0));
+  const [items, setItems] = useState(DEFAULT_ITEMS);
+  const [counts, setCounts] = useState(DEFAULT_ITEMS.map(() => 0));
   const [mulai, setMulai] = useState(false);
+  const [dataSiap, setDataSiap] = useState(false);
   const statsRef = useRef(null);
 
-  // 1. Deteksi saat section #statistik masuk ke layar
+  // 1. Ambil jumlah relawan (approved) & total kegiatan dari Supabase
+  useEffect(() => {
+    let active = true;
+
+    async function fetchStats() {
+      try {
+        const [
+          { count: approvedVolunteers, error: volError },
+          { count: totalActivities, error: actError },
+        ] = await Promise.all([
+          supabase
+            .from('volunteer_registrations')
+            .select('*', { count: 'exact', head: true })
+            .eq('status', 'approved'),
+          supabase
+            .from('activities')
+            .select('*', { count: 'exact', head: true }),
+        ]);
+
+        if (volError) throw volError;
+        if (actError) throw actError;
+
+        if (active) {
+          setItems([
+            { target: 1250, suffix: '+', label: 'Pohon ditanam' },
+            { target: approvedVolunteers ?? 0, suffix: '', label: 'Relawan terlibat' },
+            { target: totalActivities ?? 0, suffix: '', label: 'Kegiatan lingkungan' },
+            { target: 850, suffix: ' kg', label: 'Sampah terkumpul' },
+          ]);
+        }
+      } catch (err) {
+        console.error('Gagal memuat statistik dinamis:', err);
+      } finally {
+        if (active) setDataSiap(true);
+      }
+    }
+
+    fetchStats();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // 2. Deteksi saat section #statistik masuk ke layar
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -22,16 +74,16 @@ export default function Statistik() {
     return () => observer.disconnect();
   }, []);
 
-  // 2. Jalankan animasi naik dari 0 ke target dalam 50 langkah x 30ms
+  // 3. Jalankan animasi naik setelah section terlihat DAN data dari database siap
   useEffect(() => {
-    if (!mulai) return;
+    if (!mulai || !dataSiap) return;
 
     let step = 0;
     const langkah = 50;
     const interval = setInterval(() => {
       step++;
       setCounts(
-        STATISTIK_ITEMS.map((item) =>
+        items.map((item) =>
           step >= langkah ? item.target : Math.round((item.target * step) / langkah)
         )
       );
@@ -39,7 +91,7 @@ export default function Statistik() {
     }, 30);
 
     return () => clearInterval(interval);
-  }, [mulai]);
+  }, [mulai, dataSiap, items]);
 
   return (
     <section id="statistik" ref={statsRef} className="py-16 bg-gelap text-white text-center">
@@ -47,7 +99,7 @@ export default function Statistik() {
         <h2 className="text-3xl font-bold">Setiap tindakan punya arti</h2>
         <p className="mt-2 text-green-100">Capaian GreenLife berkat dukungan para relawan.</p>
         <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-8">
-          {STATISTIK_ITEMS.map((stat, idx) => (
+          {items.map((stat, idx) => (
             <div key={stat.label} className="p-5 rounded-lg border border-white/10 bg-white/5">
               <p className="text-4xl md:text-5xl font-bold text-daun">
                 <span className="counter">{counts[idx].toLocaleString('id-ID')}</span>

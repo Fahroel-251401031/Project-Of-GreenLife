@@ -9,6 +9,9 @@ import Gabung from './pages/Gabung';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/admin/Login';
 import Dashboard from './pages/admin/Dashboard';
+import AdminPrograms from './pages/admin/AdminPrograms';
+import AdminActivities from './pages/admin/AdminActivities';
+import AdminGallery from './pages/admin/AdminGallery';
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -27,17 +30,22 @@ function ScrollManager() {
   return null;
 }
 
-export default function App() {
+function AppLayout() {
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith('/admin');
+
   return (
-    <Router>
+    <>
       <ScrollManager />
-      <Navbar />
+      {!isAdminRoute && <Navbar />}
       <Routes>
+        {/* Rute Publik */}
         <Route path="/" element={<Beranda />} />
         <Route path="/program" element={<Program />} />
         <Route path="/galeri" element={<Galeri />} />
         <Route path="/gabung" element={<Gabung />} />
 
+        {/* Rute Admin */}
         <Route path="/admin/login" element={<Login />} />
         <Route
           path="/admin"
@@ -47,8 +55,40 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/admin/program"
+          element={
+            <ProtectedRoute>
+              <AdminPrograms />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/kegiatan"
+          element={
+            <ProtectedRoute>
+              <AdminActivities />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/galeri"
+          element={
+            <ProtectedRoute>
+              <AdminGallery />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
-      <Footer />
+      {!isAdminRoute && <Footer />}
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <Router>
+      <AppLayout />
     </Router>
   );
 }
