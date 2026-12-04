@@ -6,6 +6,9 @@ import Beranda from './pages/Beranda';
 import Program from './pages/Program';
 import Galeri from './pages/Galeri';
 import Gabung from './pages/Gabung';
+import ProtectedRoute from './components/ProtectedRoute';
+import Login from './pages/admin/Login';
+import Dashboard from './pages/admin/Dashboard';
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -34,6 +37,16 @@ export default function App() {
         <Route path="/program" element={<Program />} />
         <Route path="/galeri" element={<Galeri />} />
         <Route path="/gabung" element={<Gabung />} />
+
+        <Route path="/admin/login" element={<Login />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
       <Footer />
     </Router>
