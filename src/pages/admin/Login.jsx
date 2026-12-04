@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import { loginAdmin } from '../../Services/authService';
 
 export default function Login({ redirectTo = '/admin' }) {
+
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
