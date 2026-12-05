@@ -2,10 +2,10 @@ import { useState, useEffect, useRef } from 'react';
 import { supabase } from '../lib/supabaseClient';
 
 const DEFAULT_ITEMS = [
-  { target: 1250, suffix: '+', label: 'Pohon ditanam' },
-  { target: 0, suffix: '', label: 'Relawan terlibat' },
-  { target: 0, suffix: '', label: 'Kegiatan lingkungan' },
-  { target: 850, suffix: ' kg', label: 'Sampah terkumpul' },
+  { target: 0, suffix: '+', label: 'Pohon ditanam', isDecimal: false },
+  { target: 0, suffix: '', label: 'Relawan terlibat', isDecimal: false },
+  { target: 0, suffix: '', label: 'Kegiatan lingkungan', isDecimal: false },
+  { target: 0, suffix: ' kg', label: 'Sampah terkumpul', isDecimal: true },
 ];
 
 export default function Statistik() {
@@ -15,16 +15,21 @@ export default function Statistik() {
   const [dataSiap, setDataSiap] = useState(false);
   const statsRef = useRef(null);
 
-  // 1. Ambil jumlah relawan (approved) & total kegiatan dari Supabase
+  // 1. Ambil seluruh metrik statistik dari Supabase
   useEffect(() => {
     let active = true;
 
     async function fetchStats() {
       try {
         const [
+          { data: hadirList, error: partError },
           { count: approvedVolunteers, error: volError },
           { count: totalActivities, error: actError },
         ] = await Promise.all([
+          supabase
+            .from('participations')
+            .select('trees_planted, waste_kg')
+            .eq('status', 'hadir'),
           supabase
             .from('volunteer_registrations')
             .select('*', { count: 'exact', head: true })
@@ -34,15 +39,45 @@ export default function Statistik() {
             .select('*', { count: 'exact', head: true }),
         ]);
 
+        if (partError) throw partError;
         if (volError) throw volError;
         if (actError) throw actError;
 
+        const totalTrees = (hadirList || []).reduce(
+          (sum, row) => sum + (Number(row.trees_planted) || 0),
+          0
+        );
+        const totalWaste = (hadirList || []).reduce(
+          (sum, row) => sum + (Number(row.waste_kg) || 0),
+          0
+        );
+
         if (active) {
           setItems([
-            { target: 1250, suffix: '+', label: 'Pohon ditanam' },
-            { target: approvedVolunteers ?? 0, suffix: '', label: 'Relawan terlibat' },
-            { target: totalActivities ?? 0, suffix: '', label: 'Kegiatan lingkungan' },
-            { target: 850, suffix: ' kg', label: 'Sampah terkumpul' },
+            {
+              target: totalTrees,
+              suffix: '+',
+              label: 'Pohon ditanam',
+              isDecimal: false,
+            },
+            {
+              target: approvedVolunteers ?? 0,
+              suffix: '',
+              label: 'Relawan terlibat',
+              isDecimal: false,
+            },
+            {
+              target: totalActivities ?? 0,
+              suffix: '',
+              label: 'Kegiatan lingkungan',
+              isDecimal: false,
+            },
+            {
+              target: Math.round(totalWaste * 10) / 10,
+              suffix: ' kg',
+              label: 'Sampah terkumpul',
+              isDecimal: true,
+            },
           ]);
         }
       } catch (err) {
@@ -83,9 +118,11 @@ export default function Statistik() {
     const interval = setInterval(() => {
       step++;
       setCounts(
-        items.map((item) =>
-          step >= langkah ? item.target : Math.round((item.target * step) / langkah)
-        )
+        items.map((item) => {
+          if (step >= langkah) return item.target;
+          const raw = (item.target * step) / langkah;
+          return item.isDecimal ? Math.round(raw * 10) / 10 : Math.round(raw);
+        })
       );
       if (step >= langkah) clearInterval(interval);
     }, 30);
@@ -102,7 +139,11 @@ export default function Statistik() {
           {items.map((stat, idx) => (
             <div key={stat.label} className="p-5 rounded-lg border border-white/10 bg-white/5">
               <p className="text-4xl md:text-5xl font-bold text-daun">
-                <span className="counter">{counts[idx].toLocaleString('id-ID')}</span>
+                <span className="counter">
+                  {counts[idx].toLocaleString('id-ID', {
+                    maximumFractionDigits: stat.isDecimal ? 1 : 0,
+                  })}
+                </span>
                 {stat.suffix}
               </p>
               <p className="mt-2 text-green-100">{stat.label}</p>

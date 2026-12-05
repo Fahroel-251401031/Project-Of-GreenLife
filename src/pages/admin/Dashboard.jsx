@@ -5,12 +5,16 @@ import AdminPrograms from './AdminPrograms';
 import AdminActivities from './AdminActivities';
 import AdminGallery from './AdminGallery';
 import AdminVolunteers from './AdminVolunteers';
+import AdminParticipations from './AdminParticipations';
+import AdminFaqs from './AdminFaqs';
 
 const TABS = [
   { id: 'programs', label: 'Program' },
   { id: 'activities', label: 'Kegiatan' },
   { id: 'gallery', label: 'Galeri' },
   { id: 'volunteers', label: 'Relawan' },
+  { id: 'participations', label: 'Partisipasi' },
+  { id: 'faqs', label: 'FAQ' },
 ];
 
 export default function Dashboard() {
@@ -87,6 +91,8 @@ export default function Dashboard() {
         {activeTab === 'activities' && <AdminActivities />}
         {activeTab === 'gallery' && <AdminGallery />}
         {activeTab === 'volunteers' && <AdminVolunteers />}
+        {activeTab === 'participations' && <AdminParticipations />}
+        {activeTab === 'faqs' && <AdminFaqs />}
       </main>
     </div>
   );
