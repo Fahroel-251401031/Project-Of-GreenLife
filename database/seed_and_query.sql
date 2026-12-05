@@ -105,7 +105,19 @@ left join public.volunteer_registrations r on r.program_id = p.id
 group by p.name
 order by jumlah_pendaftar desc, p.name;
 
--- Q7 [Status Operasional] Distribusi status pendaftaran
+-- Q7 [Status Operasional] 10 pendaftar terbaru yang masih berstatus pending
+-- Masalah: pendaftar mana yang perlu segera ditindaklanjuti admin?
+select r.full_name as nama,
+       r.email,
+       p.name as program,
+       r.created_at as tanggal_daftar
+from public.volunteer_registrations r
+join public.programs p on p.id = r.program_id
+where r.status = 'pending'
+order by r.created_at desc
+limit 10;
+
+-- Q8 [Status] Distribusi status pendaftaran
 -- Masalah: berapa pendaftar yang sudah diproses dan berapa yang masih menunggu?
 select status,
        count(*) as jumlah,
@@ -114,7 +126,7 @@ from public.volunteer_registrations
 group by status
 order by jumlah desc;
 
--- Q8 [Tambahan] Pendaftar per program berdasarkan rentang usia
+-- Q9 [Demografi] Pendaftar per program berdasarkan rentang usia
 -- Masalah: kelompok usia mana yang dominan di tiap program?
 select p.name as program,
        count(*) filter (where r.age < 20)               as usia_di_bawah_20,
@@ -126,23 +138,17 @@ join public.programs p on p.id = r.program_id
 group by p.name
 order by p.name;
 
--- Q9 [Tambahan] Kegiatan mendatang (mulai 4 Des 2026)
+-- Q10 [Jadwal] Kegiatan mendatang (mulai 5 Desember 2026)
 -- Masalah: kegiatan apa yang akan datang dan perlu disiapkan panitia?
-select title as kegiatan, category as kategori, location as lokasi, activity_date as tanggal
+select title as kegiatan,
+       category as kategori,
+       location as lokasi,
+       activity_date as tanggal
 from public.activities
-where activity_date >= date '2026-12-04'
+where activity_date >= date '2026-12-05'
 order by activity_date;
 
--- Q10 [Tambahan] 10 pendaftar terbaru yang masih pending
--- Masalah: pendaftar mana yang perlu segera ditindaklanjuti admin?
-select r.full_name as nama, r.email, p.name as program, r.created_at as tanggal_daftar
-from public.volunteer_registrations r
-join public.programs p on p.id = r.program_id
-where r.status = 'pending'
-order by r.created_at desc
-limit 10;
-
--- Q11 [Bonus] Tingkat persetujuan per program (hanya yang sudah diproses)
+-- Q11 [Performance] Tingkat persetujuan per program (hanya yang sudah diproses)
 -- Masalah: program mana yang pendaftarnya paling sering ditolak?
 select p.name as program,
        count(*) filter (where r.status = 'approved') as disetujui,
