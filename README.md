@@ -117,8 +117,8 @@ Tabel utama: `profiles`, `programs`, `activities`, `volunteer_registrations`, `g
 
 | No | Nama | Peran |
 | --- | --- | --- |
-| 1 | `[ISI: nama]` | Setup Supabase, skema database, Auth, dan RLS |
-| 2 | `[ISI: nama]` | Modul relawan (formulir dan pengelolaan pendaftar) |
-| 3 | `[ISI: nama]` | Modul program, kegiatan, dan galeri |
-| 4 | `[ISI: nama]` | `[ISI: peran Anggota 4]` |
-| 5 | `[ISI: nama]` | Integrasi frontend, pengujian, deployment, dan dokumentasi |
+| 1 | Fahroel Munawar | Setup Supabase, skema database, Auth, dan RLS |
+| 2 | Anasti Fitri Ramadhani | Modul relawan (formulir dan pengelolaan pendaftar) |
+| 3 | Zwinly Panjaitan | Modul program, kegiatan, dan galeri |
+| 4 | Lionel Hiskia Hutabarat | Data dummy, query analisis, dan laporan UAS Basis Data |
+| 5 | Montela Beril Saragih | Integrasi frontend, pengujian, deployment, dan dokumentasi |
