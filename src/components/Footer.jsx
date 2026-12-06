@@ -25,9 +25,9 @@ export default function Footer() {
         <div>
           <h3 className="font-bold text-white mb-3">Hubungi</h3>
           <ul className="space-y-2 text-sm">
-            <li><a href="mailto:hello@greenlife.example" className="hover:text-daun">hello@greenlife.example</a></li>
-            <li><a href="https://wa.me/6281200000000" target="_blank" rel="noopener noreferrer" className="hover:text-daun">WhatsApp: 0812-0000-0000</a></li>
-            <li>Jl. Contoh No. 12, Medan, Sumatera Utara</li>
+            <li><a href="mailto:hello@greenlife.example" className="hover:text-daun">zwinlypanjaitan@gmail.com</a></li>
+            <li><a href="https://wa.me/6281200000000" target="_blank" rel="noopener noreferrer" className="hover:text-daun">WhatsApp: +62 822-7635-6297</a></li>
+            <li>Fakultas Ilmu Komputer dan Teknologi Informasi USU, Medan</li>
           </ul>
         </div>
         <div>
